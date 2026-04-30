@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickSort Visualizer with Music</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 900px;
+        width: 100%;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 2.5em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 1.1em;
+      }
+
+      .control-section {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .input-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      label {
+        font-weight: 600;
+        color: #333;
+        font-size: 1.1em;
+      }
+
+      input[type="text"] {
+        padding: 12px 15px;
+        border: 2px solid #667eea;
+        border-radius: 8px;
+        font-size: 1em;
+        width: 250px;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #764ba2;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+      }
+
+      button {
+        padding: 12px 25px;
+        font-size: 1em;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-sort {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-sort:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .btn-sort:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-reset {
+        background: #f0f0f0;
+        color: #333;
+        border: 2px solid #ddd;
+      }
+
+      .btn-reset:hover:not(:disabled) {
+        background: #e0e0e0;
+        border-color: #999;
+      }
+
+      .speed-control {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .speed-control label {
+        margin: 0;
+        font-size: 0.9em;
+      }
+
+      input[type="range"] {
+        width: 150px;
+        cursor: pointer;
+      }
+
+      .speed-value {
+        color: #667eea;
+        font-weight: 600;
+        min-width: 40px;
+      }
+
+      .info-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9ff;
+        border-radius: 10px;
+      }
+
+      .info-item {
+        text-align: center;
+      }
+
+      .info-label {
+        font-size: 0.9em;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      .info-value {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: #667eea;
+      }
+
+      .visualization {
+        background: #f5f5f5;
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 20px;
+        min-height: 300px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 3px;
+        flex-wrap: wrap;
+        border: 2px solid #e0e0e0;
+      }
+
+      .bar {
+        flex: 1;
+        min-width: 20px;
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        border-radius: 5px 5px 0 0;
+        transition: all 0.1s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.8em;
+        padding-bottom: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      .bar.comparing {
+        background: linear-gradient(180deg, #ff6b6b 0%, #ee5a6f 100%);
+        box-shadow: 0 0 15px rgba(255, 107, 107, 0.8);
+      }
+
+      .bar.swapping {
+        background: linear-gradient(180deg, #ffd93d 0%, #ffb300 100%);
+        box-shadow: 0 0 15px rgba(255, 217, 61, 0.8);
+      }
+
+      .bar.sorted {
+        background: linear-gradient(180deg, #6bcf7f 0%, #4db86f 100%);
+        box-shadow: 0 0 15px rgba(107, 207, 127, 0.8);
+      }
+
+      .stats-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-box {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border-left: 4px solid #667eea;
+      }
+
+      .stat-label {
+        font-size: 0.9em;
+        color: #555;
+        margin-bottom: 5px;
+      }
+
+      .stat-value {
+        font-size: 1.4em;
+        font-weight: 700;
+        color: #667eea;
+      }
+
+      .legend {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        padding: 15px;
+        background: #f8f9ff;
+        border-radius: 8px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .legend-color {
+        width: 30px;
+        height: 20px;
+        border-radius: 3px;
+      }
+
+      .legend-color.default {
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+      }
+
+      .legend-color.comparing {
+        background: linear-gradient(180deg, #ff6b6b 0%, #ee5a6f 100%);
+      }
+
+      .legend-color.swapping {
+        background: linear-gradient(180deg, #ffd93d 0%, #ffb300 100%);
+      }
+
+      .legend-color.sorted {
+        background: linear-gradient(180deg, #6bcf7f 0%, #4db86f 100%);
+      }
+
+      .note-display {
+        text-align: center;
+        margin-top: 15px;
+        font-size: 1.2em;
+        font-weight: 600;
+        color: #667eea;
+        min-height: 25px;
+      }
+
+      .message {
+        text-align: center;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        font-weight: 600;
+      }
+
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 2px solid #c3e6cb;
+      }
+
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 2px solid #f5c6cb;
+      }
+
+      .message.info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 2px solid #bee5eb;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .control-section {
+          flex-direction: column;
+        }
+
+        input[type="text"] {
+          width: 100%;
+        }
+
+        .bar {
+          min-width: 15px;
+        }
+
+        .speed-control {
+          width: 100%;
+        }
+
+        input[type="range"] {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎵 QuickSort Visualizer</h1>
+      <p class="subtitle">See your array sort with musical accompaniment!</p>
+
+      <!-- Control Section -->
+      <div class="control-section">
+        <div class="input-group">
+          <label for="arrayInput">Enter numbers:</label>
+          <input
+            type="text"
+            id="arrayInput"
+            placeholder="e.g., 3, 5, 2, 6, 1"
+            value="3, 5, 2, 6, 1"
+          />
+        </div>
+        <div class="button-group">
+          <button class="btn-sort" id="sortBtn" onclick="startSort()">
+            Sort ▶️
+          </button>
+          <button
+            class="btn-reset"
+            id="resetBtn"
+            onclick="resetVisualization()"
+          >
+            Reset
+          </button>
+        </div>
+        <div class="speed-control">
+          <label for="speedSlider">Speed:</label>
+          <input
+            type="range"
+            id="speedSlider"
+            min="1"
+            max="100"
+            value="50"
+            onchange="updateSpeed(this.value)"
+          />
+          <span class="speed-value" id="speedValue">50</span>
+        </div>
+      </div>
+
+      <!-- Info Section -->
+      <div class="info-section">
+        <div class="info-item">
+          <div class="info-label">Array Size</div>
+          <div class="info-value" id="arraySize">0</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Comparisons</div>
+          <div class="info-value" id="comparisons">0</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Swaps</div>
+          <div class="info-value" id="swaps">0</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Status</div>
+          <div class="info-value" id="status">Ready</div>
+        </div>
+      </div>
+
+      <!-- Visualization -->
+      <div class="visualization" id="visualization">
+        <!-- Bars will be inserted here -->
+      </div>
+
+      <!-- Note Display -->
+      <div class="note-display" id="noteDisplay"></div>
+
+      <!-- Legend -->
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-color default"></div>
+          <span>Default</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color comparing"></div>
+          <span>Comparing</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color swapping"></div>
+          <span>Swapping</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color sorted"></div>
+          <span>Sorted</span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-section" id="statsSection"></div>
+
+      <!-- Message -->
+      <div id="message"></div>
+    </div>
+
+    <script>
+      // ============================================
+      // Audio Context and Musical Notes
+      // ============================================
+
+      const audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+      let isMusicEnabled = true;
+
+      // Musical notes: Do, Re, Me, Fa, Sol, La, Ti, Do
+      const notes = {
+        do: 261.63, // C4
+        re: 293.66, // D4
+        me: 329.63, // E4
+        fa: 349.23, // F4
+        sol: 392.0, // G4
+        la: 440.0, // A4
+        ti: 493.88, // B4
+        do2: 523.25, // C5
+      };
+
+      const noteSequence = ["do", "re", "me", "fa", "sol", "la", "ti", "do2"];
+      let noteIndex = 0;
+
+      function playNote(frequency, duration = 150) {
+        if (!isMusicEnabled) return;
+
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.frequency.value = frequency;
+        oscillator.type = "sine";
+
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(
+          0.01,
+          audioContext.currentTime + duration / 1000,
+        );
+
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + duration / 1000);
+      }
+
+      function playMusicalNote(index) {
+        if (!isMusicEnabled) return;
+
+        const note = noteSequence[index % noteSequence.length];
+        const frequency = notes[note];
+        playNote(frequency, 100);
+
+        // Update display
+        document.getElementById("noteDisplay").textContent =
+          `🎵 ${note.toUpperCase()}`;
+
+        return note;
+      }
+
+      // ============================================
+      // QuickSort Implementation with Visualization
+      // ============================================
+
+      let array = [];
+      let originalArray = [];
+      let comparisons = 0;
+      let swaps = 0;
+      let isSorting = false;
+      let sortingSpeed = 50;
+      let sortedIndices = new Set();
+
+      function setDelay() {
+        // Speed: 1 = 500ms, 100 = 10ms
+        return 510 - sortingSpeed * 5;
+      }
+
+      async function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function updateVisualization() {
+        try {
+          const container = document.getElementById("visualization");
+          if (!container) {
+            throw new Error("Visualization container not found");
+          }
+
+          container.innerHTML = "";
+
+          if (!array || array.length === 0) {
+            container.innerHTML =
+              "<p style='color: #999; padding: 20px;'>Enter numbers to visualize</p>";
+            return;
+          }
+
+          // Filter out NaN values and find max
+          const validArray = array.filter(
+            (v) => typeof v === "number" && !isNaN(v),
+          );
+          if (validArray.length === 0) {
+            container.innerHTML =
+              "<p style='color: #999; padding: 20px;'>No valid numbers to display</p>";
+            return;
+          }
+
+          const maxValue = Math.max(...validArray, 1);
+
+          if (!isFinite(maxValue)) {
+            throw new Error("Invalid array values");
+          }
+
+          array.forEach((value, index) => {
+            const bar = document.createElement("div");
+            bar.className = "bar";
+
+            // Handle invalid values
+            const barHeight =
+              isFinite(value) && value > 0 ? (value / maxValue) * 250 : 10;
+
+            bar.style.height = barHeight + "px";
+            bar.textContent = isFinite(value) ? value : "?";
+
+            if (sortedIndices.has(index)) {
+              bar.classList.add("sorted");
+            }
+
+            container.appendChild(bar);
+          });
+
+          updateStats();
+        } catch (error) {
+          console.error("Visualization error:", error);
+          showMessage("❌ Visualization error: " + error.message, "error");
+        }
+      }
+
+      function updateStats() {
+        document.getElementById("arraySize").textContent = array.length;
+        document.getElementById("comparisons").textContent = comparisons;
+        document.getElementById("swaps").textContent = swaps;
+      }
+
+      async function highlightBars(indices, className) {
+        try {
+          const bars = document.querySelectorAll(".bar");
+
+          // Validate indices
+          const validIndices = indices.filter(
+            (i) => typeof i === "number" && i >= 0 && i < bars.length,
+          );
+
+          validIndices.forEach((i) => {
+            if (bars[i]) {
+              bars[i].classList.add(className);
+            }
+          });
+
+          await sleep(10);
+
+          validIndices.forEach((i) => {
+            if (bars[i]) {
+              bars[i].classList.remove(className);
+            }
+          });
+        } catch (error) {
+          console.error("Error highlighting bars:", error);
+        }
+      }
+
+      async function partition(low, high) {
+        // Validate indices
+        if (low < 0 || high >= array.length || low > high) {
+          console.error("Invalid partition indices:", low, high);
+          return low;
+        }
+
+        const pivot = array[high];
+        let i = low - 1;
+
+        for (let j = low; j < high; j++) {
+          if (!isSorting) return i + 1;
+
+          await highlightBars([j, high], "comparing");
+          comparisons++;
+
+          if (array[j] < pivot) {
+            i++;
+            [array[i], array[j]] = [array[j], array[i]];
+            swaps++;
+
+            await highlightBars([i, j], "swapping");
+            updateVisualization();
+            playMusicalNote(j % noteSequence.length);
+            await sleep(setDelay());
+          }
+        }
+
+        [array[i + 1], array[high]] = [array[high], array[i + 1]];
+        swaps++;
+        updateVisualization();
+        await sleep(setDelay());
+
+        return i + 1;
+      }
+
+      async function quickSortHelper(low, high) {
+        try {
+          // Validate indices
+          if (low < 0 || high >= array.length) {
+            return;
+          }
+
+          if (low < high && isSorting) {
+            const pi = await partition(low, high);
+
+            // Validate partition index
+            if (pi < 0 || pi > high) {
+              console.error("Invalid partition index:", pi);
+              return;
+            }
+
+            await quickSortHelper(low, pi - 1);
+            await quickSortHelper(pi + 1, high);
+          }
+
+          // Mark elements as sorted
+          if (low >= 0 && high >= 0 && low <= high) {
+            for (let i = low; i <= high; i++) {
+              if (i < array.length) {
+                sortedIndices.add(i);
+              }
+            }
+            updateVisualization();
+          }
+        } catch (error) {
+          console.error("QuickSort error:", error);
+          isSorting = false;
+          showMessage("❌ Sorting error: " + error.message, "error");
+        }
+      }
+
+      async function startSort() {
+        const input = document.getElementById("arrayInput").value;
+
+        try {
+          // Validate input is not empty
+          if (!input || input.trim().length === 0) {
+            showMessage("❌ Error: Please enter at least one number", "error");
+            return;
+          }
+
+          // Parse input
+          const rawArray = input.split(",").map((x) => {
+            const trimmed = x.trim();
+            if (trimmed.length === 0) {
+              throw new Error("Empty value in input");
+            }
+            const num = parseFloat(trimmed);
+            if (isNaN(num)) {
+              throw new Error(`Invalid number: "${trimmed}"`);
+            }
+            return num;
+          });
+
+          // Validate array
+          if (rawArray.length === 0) {
+            showMessage("❌ Error: Please enter at least one number", "error");
+            return;
+          }
+
+          if (rawArray.length > 1000) {
+            showMessage(
+              "⚠️ Warning: Array has more than 1000 elements. Sorting may be slow.",
+              "info",
+            );
+          }
+
+          array = rawArray;
+          originalArray = [...array];
+          comparisons = 0;
+          swaps = 0;
+          sortedIndices.clear();
+          noteIndex = 0;
+
+          document.getElementById("sortBtn").disabled = true;
+          document.getElementById("arrayInput").disabled = true;
+          document.getElementById("status").textContent = "Sorting...";
+          showMessage("Sorting in progress... Enjoy the music! 🎵", "info");
+
+          isSorting = true;
+          updateVisualization();
+
+          await quickSortHelper(0, array.length - 1);
+
+          // Mark all as sorted
+          sortedIndices.clear();
+          for (let i = 0; i < array.length; i++) {
+            sortedIndices.add(i);
+          }
+          updateVisualization();
+
+          isSorting = false;
+          document.getElementById("status").textContent = "Complete!";
+          document.getElementById("sortBtn").disabled = false;
+          document.getElementById("arrayInput").disabled = false;
+
+          const isSorted = array.every((v, i) => i === 0 || v >= array[i - 1]);
+          if (isSorted) {
+            showMessage("✅ Array sorted successfully!", "success");
+            playNote(523.25, 300); // Final do
+          } else {
+            showMessage("⚠️ Warning: Array verification failed", "error");
+          }
+        } catch (error) {
+          showMessage("❌ Error: " + error.message, "error");
+          document.getElementById("sortBtn").disabled = false;
+          document.getElementById("arrayInput").disabled = false;
+          isSorting = false;
+          document.getElementById("status").textContent = "Error";
+        }
+      }
+
+      function resetVisualization() {
+        try {
+          array = [...originalArray];
+          comparisons = 0;
+          swaps = 0;
+          sortedIndices.clear();
+          noteIndex = 0;
+          isSorting = false;
+
+          const sortBtn = document.getElementById("sortBtn");
+          const arrayInput = document.getElementById("arrayInput");
+          const statusDiv = document.getElementById("status");
+          const noteDisplay = document.getElementById("noteDisplay");
+
+          if (sortBtn) sortBtn.disabled = false;
+          if (arrayInput) arrayInput.disabled = false;
+          if (statusDiv) statusDiv.textContent = "Ready";
+          if (noteDisplay) noteDisplay.textContent = "";
+
+          if (array && array.length > 0) {
+            updateVisualization();
+            showMessage("✅ Reset complete. Ready to sort!", "info");
+          } else {
+            const visualization = document.getElementById("visualization");
+            if (visualization) {
+              visualization.innerHTML = "";
+            }
+            showMessage(
+              "⚠️ No data to reset. Enter numbers to get started!",
+              "info",
+            );
+          }
+        } catch (error) {
+          console.error("Reset error:", error);
+          showMessage("❌ Reset error: " + error.message, "error");
+        }
+      }
+
+      function updateSpeed(value) {
+        sortingSpeed = parseInt(value);
+        document.getElementById("speedValue").textContent = value;
+      }
+
+      function showMessage(text, type) {
+        const messageDiv = document.getElementById("message");
+        messageDiv.textContent = text;
+        messageDiv.className = `message ${type}`;
+
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+        }, 4000);
+      }
+
+      // Initialize on page load
+      document.addEventListener("DOMContentLoaded", () => {
+        const input = document.getElementById("arrayInput").value;
+        array = input
+          .split(",")
+          .map((x) => parseInt(x.trim()))
+          .filter((x) => !isNaN(x));
+        originalArray = [...array];
+        updateVisualization();
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Enter" &&
+          !isSorting &&
+          !document.getElementById("sortBtn").disabled
+        ) {
+          startSort();
+        }
+      });
+    </script>
+  </body>
+</html>
